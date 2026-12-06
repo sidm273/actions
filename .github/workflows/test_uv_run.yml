@@ -1,0 +1,18 @@
+name: Test uv_run with script in central actions repository.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The caller's Actions policy must allow this workflow and its nested actions.
+jobs:
+  central_script:
+    name: Run script from central actions repository
+    uses: sidm273/actions/.github/workflows/uv_run.yml@v0.1.0
+    with:
+      # path is relative to the `script_repository`.
+      script_repository: sidm273/actions
+      script_path: "scripts/hello.py"
+      script_ref: v0.1.0
