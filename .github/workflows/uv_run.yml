@@ -1,0 +1,46 @@
+name: Run a python script using uv.
+on:
+  workflow_call:
+    inputs:
+      script_path:
+        description: |-
+          Python script path relative to the caller repository root,
+          or to script_repository when provided.
+        required: true
+        type: string
+      script_repository:
+        description: |-
+          Repository containing the script (owner/repo).
+          Defaults to the caller repository.
+        required: false
+        type: string
+      script_ref:
+        description: |-
+          Branch, tag, or commit of the script repository.
+          Defaults to checkout behavior.
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  uv_run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.script_repository || github.repository }}
+          ref: ${{ inputs.script_ref }}
+          persist-credentials: false
+          submodules: recursive
+      - name: 🚀 Install uv # https://docs.astral.sh/uv/guides/integration/github/#installation
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-python: true
+      - name: Run Scripts
+        env:
+          SCRIPT_PATH: ${{ inputs.script_path }}
+        run: uv run "$SCRIPT_PATH"
