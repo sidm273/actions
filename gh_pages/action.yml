@@ -1,0 +1,44 @@
+name: Deploy to GitHub Pages
+description: Build a site with a Python script and deploy it to GitHub Pages.
+
+inputs:
+  script_path:
+    description: Python build script path relative to the checked-out repository root.
+    required: true
+  artifacts_dir:
+    description: Directory where artifacts are generated and also uploaded from.
+    required: true
+    default: _artifacts
+
+outputs:
+  page_url:
+    description: URL of the deployed GitHub Pages site.
+    value: ${{ steps.deployment.outputs.page_url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+        submodules: recursive
+    - name: 🚀 Install uv # https://docs.astral.sh/uv/guides/integration/github/#installation
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      with:
+        enable-cache: true
+        cache-python: true
+    - name: Setup Pages
+      uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
+    - name: 🛠️ Build site
+      env:
+        SCRIPT_PATH: ${{ inputs.script_path }}
+        ARTIFACTS_DIR: ${{ inputs.artifacts_dir }}
+      run: uv run "$SCRIPT_PATH" --artifacts-dir "$ARTIFACTS_DIR"
+    - name: Upload artifact
+      uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+      with:
+        path: ${{ inputs.artifacts_dir }}
+    - name: 🚀 Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

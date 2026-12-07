@@ -2,6 +2,46 @@
 
 Centralized reusable actions/workflows.
 
+## Deploy GitHub Pages from another repository
+
+[gh_pages/action.yml](gh_pages/action.yml) is a composite action. Your build
+script must accept `--artifacts-dir` and save the generate artifacts there.
+
+In the calling repository, set Settings -> Pages -> Source to
+**GitHub Actions**, then add this workflow:
+
+```yaml
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Build and deploy
+        id: pages
+        uses: sidm273/actions/gh_pages@<version_tag>
+        with:
+          script_path: <your_build_script>
+          artifacts_dir: <your_generated_artifacts>
+```
+
 ## Run Python with uv from another repository
 
 [uv_run.yml](.github/workflows/uv_run.yml).
