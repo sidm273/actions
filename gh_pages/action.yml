@@ -31,6 +31,7 @@ runs:
     - name: Setup Pages
       uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
     - name: 🛠️ Build site
+      shell: bash
       env:
         SCRIPT_PATH: ${{ inputs.script_path }}
         ARTIFACTS_DIR: ${{ inputs.artifacts_dir }}
